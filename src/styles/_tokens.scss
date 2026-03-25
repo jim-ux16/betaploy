@@ -1,0 +1,31 @@
+:root {
+  // Escala de Grises Minimalista
+  --gray-0: #ffffff;
+  --gray-1: #fafafa;
+  --gray-2: #f3f3f3;
+  --gray-3: #eaeaea;
+  --gray-4: #999999;
+  --gray-12: #111111;
+
+  --accent: #B8860B; // Dorado elegante (DarkGoldenRod)
+  --accent-soft: rgba(184, 134, 11, 0.1);
+  --border-color: var(--gray-3);
+  
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-4: 1rem;
+  --space-8: 2rem;
+}
+
+[data-theme="dark"] {
+  --gray-0: #000000;
+  --gray-1: #111111;
+  --gray-2: #1a1a1a;
+  --gray-3: #333333;
+  --gray-4: #888888;
+  --gray-12: #ffffff;
+
+  --accent: #E5B80B; // Dorado vibrante para contraste
+  --accent-soft: rgba(229, 184, 11, 0.15);
+  --border-color: var(--gray-3);
+}

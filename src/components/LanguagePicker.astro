@@ -1,0 +1,77 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+
+const currentLang = Astro.currentLocale || 'es';
+
+const languages = [
+  { code: 'es', label: 'ES' },
+  { code: 'en', label: 'EN' }
+];
+
+const getPath = (targetLang: string) => {
+  return getRelativeLocaleUrl(targetLang, '');
+};
+---
+
+<div class="language-picker">
+  {languages.map((l, index) => (
+    <>
+      <div class="lang-item">
+        <a 
+          href={getPath(l.code)}
+          class:list={['lang-link', { active: currentLang === l.code }]}
+        >
+          {l.label}
+        </a>
+      </div>
+      {index < languages.length - 1 && <span class="divider">/</span>}
+    </>
+  ))}
+</div>
+
+<style lang="scss">
+  .language-picker {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    // FIJAMOS UN ANCHO MÍNIMO PARA EVITAR EL SALTO AL PONER NEGRITA
+    min-width: 60px;
+    justify-content: flex-end;
+  }
+
+  .lang-item {
+    display: flex;
+    justify-content: center;
+    // Truco para que la negrita no cambie el ancho:
+    // Reservamos espacio para la versión más ancha
+    &::after {
+      display: block;
+      content: 'ES'; // El label más ancho
+      font-weight: 700;
+      height: 0;
+      overflow: hidden;
+      visibility: hidden;
+    }
+  }
+
+  .lang-link {
+    color: var(--gray-4);
+    transition: color 0.2s ease;
+    text-decoration: none;
+    font-weight: 500;
+
+    &:hover {
+      color: var(--gray-12);
+    }
+
+    &.active {
+      color: var(--gray-12);
+      font-weight: 700;
+    }
+  }
+
+  .divider {
+    color: var(--gray-3);
+  }
+</style>

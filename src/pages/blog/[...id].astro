@@ -1,0 +1,56 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog');
+  return posts
+    .filter(post => post.id.startsWith('es/'))
+    .map((post) => ({
+      params: { id: post.id.replace('es/', '') },
+      props: { post },
+    }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const lang = 'es';
+---
+
+<BaseLayout title={`${post.data.title} | BetaPloy`}>
+  <article class="blog-post">
+    <header class="post-header">
+      <div class="meta">
+        <time datetime={post.data.pubDate.toISOString()}>
+          {post.data.pubDate.toLocaleDateString(lang, { 
+            day: 'numeric', 
+            month: 'long', 
+            year: 'numeric' 
+          })}
+        </time>
+        <span class="divider">•</span>
+        <div class="categories">
+          {post.data.categories.map(cat => <span class="tag">{cat}</span>)}
+        </div>
+      </div>
+      <h1>{post.data.title}</h1>
+      <p class="description">{post.data.description}</p>
+    </header>
+
+    <hr class="header-divider" />
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <footer class="post-footer">
+      <a href="/" class="back-link">
+        ← Volver al inicio
+      </a>
+    </footer>
+  </article>
+</BaseLayout>
+
+<style lang="scss">
+  @use "../../styles/blog";
+</style>

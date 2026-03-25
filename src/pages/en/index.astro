@@ -1,0 +1,59 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { ui } from '../../i18n/ui';
+import { getRelativeLocaleUrl } from 'astro:i18n';
+
+const lang = 'en';
+const t = ui[lang];
+
+// Obtenemos los 9 blogs más recientes en inglés
+const posts = (await getCollection('blog'))
+  .filter(post => post.id.startsWith(`${lang}/`))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
+  .slice(0, 9);
+---
+
+<BaseLayout title="BetaPloy | Modern Development">
+	<section class="hero">
+		<h1 class="hero-title">
+      <div class="main-title">
+        <span class="word-reveal first">BEST</span>
+        <span class="word-reveal second">PRACTICES</span>
+      </div>
+      <div class="sub-title-wrapper">
+        <span class="line"></span>
+        <span class="sub-title">for modern development</span>
+      </div>
+    </h1>
+		<p class="hero-description">{t['home.hero.description']}</p>
+	</section>
+
+	<section class="blog-section">
+		<div class="posts-list">
+			{posts.length > 0 ? (
+        posts.map((post) => (
+          <article class="post-item reveal-on-scroll">
+            <div class="post-meta">
+              <time datetime={post.data.pubDate.toISOString()}>
+                {post.data.pubDate.toLocaleDateString(lang, { day: '2-digit', month: '2-digit', year: 'numeric' })}
+              </time>
+              <span class="divider">•</span>
+              <span class="category">{post.data.categories[0]}</span>
+            </div>
+            <a href={getRelativeLocaleUrl(lang, `blog/${post.id.split('/').pop()}`)} class="post-title">
+              <h2>{post.data.title}</h2>
+            </a>
+            <p class="post-description">{post.data.description}</p>
+          </article>
+        ))
+      ) : (
+        <p class="no-posts">New guides coming soon in English...</p>
+      )}
+		</div>
+	</section>
+</BaseLayout>
+
+<style lang="scss">
+	@use "../../styles/home";
+</style>

@@ -1,0 +1,11 @@
+@mixin surface {
+  background: var(--gray-0);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+}
+
+@mixin container {
+  max-width: 1000px; // Ensanchamos el contenedor principal
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}

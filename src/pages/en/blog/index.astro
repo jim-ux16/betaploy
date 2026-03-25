@@ -1,0 +1,160 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const lang = 'en';
+const posts = (await getCollection('blog'))
+  .filter(post => post.id.startsWith(`${lang}/`))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+// Extraer categorías únicas
+const categories = ['All', ...new Set(posts.flatMap(post => post.data.categories))];
+
+// Metadata simplificada para el cliente
+const postsMetadata = posts.map(post => ({
+  id: post.id,
+  title: post.data.title,
+  description: post.data.description,
+  pubDate: post.data.pubDate.toLocaleDateString(lang, { day: '2-digit', month: '2-digit', year: 'numeric' }),
+  categories: post.data.categories,
+  slug: post.id.split('/').pop(),
+}));
+---
+
+<BaseLayout title="Blog | BetaPloy">
+  <div class="blog-list-container" style="margin-top: 4rem;">
+    <header class="filters-header">
+      <div class="search-wrapper">
+        <input type="text" id="search-input" placeholder="Search by title or description..." />
+      </div>
+      
+      <div class="categories-chips" id="categories-container">
+        {categories.map((category, index) => (
+          <button class={`chip ${index === 0 ? 'active' : ''}`} data-category={category}>
+            {category}
+          </button>
+        ))}
+      </div>
+    </header>
+
+    <div class="posts-grid" id="posts-grid">
+      <!-- Posts will be loaded here via JS -->
+    </div>
+
+    <div id="empty-state" class="empty-state">
+      No articles found matching your search.
+    </div>
+
+    <div id="scroll-anchor" class="scroll-anchor"></div>
+  </div>
+</BaseLayout>
+
+<script define:vars={{ postsMetadata, lang }}>
+  // Esta función se ejecuta en cada carga de página (inicial o transición)
+  const setupBlog = () => {
+    // Verificar si estamos en la página correcta y con el idioma correcto
+    const grid = document.getElementById('posts-grid');
+    if (!grid || document.documentElement.lang !== lang) return;
+
+    // Referencias a elementos
+    const emptyState = document.getElementById('empty-state');
+    const searchInput = document.getElementById('search-input');
+    const categoryButtons = document.querySelectorAll('.chip');
+    const scrollAnchor = document.getElementById('scroll-anchor');
+
+    // Variables de estado locales
+    let filteredPosts = [...postsMetadata];
+    let currentPage = 1;
+    const postsPerPage = 6;
+    const loadMoreCount = 3;
+    const allText = lang === 'en' ? 'All' : 'Todas';
+    let currentCategory = allText;
+    let searchTerm = '';
+
+    const getBaseUrl = (id) => {
+      const slug = id.split('/').pop();
+      return lang === 'es' ? `/blog/${slug}` : `/en/blog/${slug}`;
+    };
+
+    const renderPostCard = (post, index) => {
+      const delay = (index % postsPerPage) * 0.15;
+      return `
+        <article class="post-card" style="animation-delay: ${delay}s">
+          <div class="card-meta">
+            <span>${post.pubDate}</span>
+            <span>•</span>
+            <span>${post.categories[0]}</span>
+          </div>
+          <h2 class="card-title">
+            <a href="${getBaseUrl(post.id)}">${post.title}</a>
+          </h2>
+          <p class="card-description">${post.description}</p>
+        </article>
+      `;
+    };
+
+    const updateGrid = (reset = false) => {
+      if (reset) {
+        grid.innerHTML = '';
+        currentPage = 1;
+      }
+
+      const currentCount = grid.children.length;
+      const newPosts = filteredPosts.slice(currentCount, currentCount + (reset ? postsPerPage : loadMoreCount));
+      
+      if (newPosts.length === 0 && currentCount === 0) {
+        emptyState.style.display = 'block';
+      } else {
+        emptyState.style.display = 'none';
+        newPosts.forEach((post, index) => {
+          grid.insertAdjacentHTML('beforeend', renderPostCard(post, index));
+        });
+      }
+    };
+
+    const filterPosts = () => {
+      filteredPosts = postsMetadata.filter(post => {
+        const matchesSearch = post.title.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                            post.description.toLowerCase().includes(searchTerm.toLowerCase());
+        const matchesCategory = currentCategory === allText || post.categories.includes(currentCategory);
+        return matchesSearch && matchesCategory;
+      });
+      updateGrid(true);
+    };
+
+    // Event Listeners
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        searchTerm = e.target.value;
+        filterPosts();
+      });
+    }
+
+    categoryButtons.forEach(button => {
+      button.addEventListener('click', () => {
+        categoryButtons.forEach(btn => btn.classList.remove('active'));
+        button.classList.add('active');
+        currentCategory = button.dataset.category;
+        filterPosts();
+      });
+    });
+
+    // Intersection Observer
+    const observer = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting && filteredPosts.length > grid.children.length) {
+        currentPage++;
+        updateGrid();
+      }
+    }, { threshold: 0.1 });
+
+    if (scrollAnchor) {
+      observer.observe(scrollAnchor);
+    }
+
+    // Carga inicial
+    updateGrid(true);
+  };
+
+  // Escuchar el evento de carga de página de Astro
+  document.addEventListener('astro:page-load', setupBlog);
+</script>

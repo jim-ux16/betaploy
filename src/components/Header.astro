@@ -1,0 +1,89 @@
+---
+import LanguagePicker from './LanguagePicker.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { getRelativeLocaleUrl } from 'astro:i18n';
+
+const currentLang = Astro.currentLocale || 'es';
+---
+
+<header class="main-header">
+  <div class="header-container">
+    <div class="logo-area">
+      <a href={getRelativeLocaleUrl(currentLang, '')} class="logo">
+        BetaPloy
+      </a>
+      <nav class="main-nav">
+        <a href={getRelativeLocaleUrl(currentLang, 'blog')} class="nav-link">Blog</a>
+      </nav>
+    </div>
+    
+    <div class="nav-actions">
+      <LanguagePicker />
+      <div class="vertical-divider"></div>
+      <ThemeToggle />
+    </div>
+  </div>
+</header>
+
+<style lang="scss">
+  .main-header {
+    border-bottom: 1px solid var(--border-color);
+    background: var(--gray-0);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 1.2rem 1.5rem;
+    display: grid;
+    // USAMOS GRID PARA BLOQUEAR LAS ÁREAS Y QUE NADA SE MUEVA
+    grid-template-columns: 1fr auto;
+    align-items: center;
+  }
+
+  .logo-area {
+    display: flex;
+    align-items: center;
+  }
+
+  .logo {
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: var(--gray-12);
+    text-decoration: none;
+    margin-right: 2rem;
+  }
+
+  .main-nav {
+    display: flex;
+    gap: 1.5rem;
+  }
+
+  .nav-link {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--gray-4);
+    text-decoration: none;
+    transition: color 0.2s ease;
+
+    &:hover {
+      color: var(--gray-12);
+    }
+  }
+
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+  }
+
+  .vertical-divider {
+    width: 1px;
+    height: 16px;
+    background: var(--gray-3);
+  }
+</style>

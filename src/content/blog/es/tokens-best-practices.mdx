@@ -1,0 +1,26 @@
+---
+title: "Access vs Refresh Tokens: La Guía Definitiva"
+description: "Aprende las diferencias fundamentales y cómo implementar un flujo de autenticación seguro en tus APIs modernas."
+pubDate: "2026-03-24"
+author: "Juan Jimenez"
+categories: ["Seguridad", "API", "Auth"]
+---
+## ¿Qué es un Access Token?
+
+Es un token de corta duración que permite al cliente acceder a recursos protegidos.
+
+```javascript
+// Ejemplo de un JWT Access Token decodificado
+{
+  "sub": "1234567890",
+  "name": "Juan Jimenez",
+  "iat": 1516239022,
+  "exp": 1516240000 // Expira en 15 minutos
+}
+```
+
+## ¿Por qué usar Refresh Tokens?
+
+Los Refresh Tokens permiten obtener un nuevo Access Token sin que el usuario tenga que volver a loguearse. Esto mejora la UX sin sacrificar la seguridad.
+
+### Buenas Prácticas
